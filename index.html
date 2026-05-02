@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIPADES — Sistem Informasi Pertanahan Desa</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!-- ═══════════════════ SHELL ═══════════════════ -->
+<div id="shell">
+
+  <!-- SIDEBAR NAV -->
+  <nav id="sidenav">
+    <div class="sn-logo">
+      <div class="sn-logomark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M3 15L6.5 6L11 12L14 9L17 13" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16" cy="5" r="2.5" fill="#4d9fff"/>
+        </svg>
+      </div>
+      <div class="sn-brand">
+        <div class="sn-name">SIPADES</div>
+        <div class="sn-tagline">Pertanahan Desa</div>
+      </div>
+    </div>
+
+    <div class="sn-menu">
+      <button class="sn-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+        <span class="sn-icon">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        </span>
+        <span class="sn-label">Dashboard</span>
+      </button>
+      <button class="sn-item" data-page="peta" onclick="App.navigate('peta')">
+        <span class="sn-icon">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M2 5l6-2 4 2 6-2v12l-6 2-4-2-6 2V5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 3v12M12 5v12" stroke="currentColor" stroke-width="1.2"/></svg>
+        </span>
+        <span class="sn-label">Peta Bidang</span>
+      </button>
+      <button class="sn-item" data-page="data" onclick="App.navigate('data')">
+        <span class="sn-icon">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 6h12M4 10h9M4 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="sn-label">Data Pajak</span>
+      </button>
+      <button class="sn-item" data-page="rekap" onclick="App.navigate('rekap')">
+        <span class="sn-icon">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 16V10M8 16V7M12 16V4M16 16V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="sn-label">Rekapitulasi</span>
+      </button>
+    </div>
+
+    <div class="sn-footer">
+      <button class="sn-item" onclick="App.openSettings()">
+        <span class="sn-icon">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M14.4 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="sn-label">Pengaturan</span>
+      </button>
+      <div class="sn-desa-chip" id="sn-desa">Desa Lestari</div>
+    </div>
+  </nav>
+
+  <!-- CONTENT AREA -->
+  <main id="content">
+
+    <!-- ═══════ PAGE: DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">SELAMAT DATANG</div>
+          <h1 class="page-title" id="dash-title">Desa Lestari</h1>
+          <p class="page-sub" id="dash-sub">Kecamatan Patianrowo, Kabupaten Nganjuk</p>
+        </div>
+        <button class="btn-primary" onclick="App.navigate('peta')">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 12L5 4.5L9.5 10L12 7.5L14 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Buka Peta
+        </button>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-row" id="dash-kpi">
+        <div class="kpi-card" data-color="blue">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Bidang</span>
+            <span class="kpi-icon-wrap blue"><svg viewBox="0 0 16 16" fill="none"><path d="M1.5 12L4 5.5L8 10L10.5 7.5L14.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="kpi-val" id="kpi-total">0</div>
+          <div class="kpi-sub">objek pajak terdaftar</div>
+        </div>
+        <div class="kpi-card" data-color="green">
+          <div class="kpi-top">
+            <span class="kpi-label">Terdaftar</span>
+            <span class="kpi-icon-wrap green"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="kpi-val" id="kpi-reg">0</div>
+          <div class="kpi-sub">sudah terdaftar di sistem</div>
+        </div>
+        <div class="kpi-card" data-color="amber">
+          <div class="kpi-top">
+            <span class="kpi-label">Belum Terdaftar</span>
+            <span class="kpi-icon-wrap amber"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5M8 10.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          </div>
+          <div class="kpi-val" id="kpi-unreg">0</div>
+          <div class="kpi-sub">perlu pendataan lanjut</div>
+        </div>
+        <div class="kpi-card" data-color="ink">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Luas Bumi</span>
+            <span class="kpi-icon-wrap ink"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+          </div>
+          <div class="kpi-val sm" id="kpi-luas">0 m²</div>
+          <div class="kpi-sub" id="kpi-luas-ha">0,0000 ha</div>
+        </div>
+      </div>
+
+      <!-- Grid row 2 -->
+      <div class="dash-grid">
+        <!-- Recent parcels -->
+        <div class="dash-card">
+          <div class="dc-head">
+            <span class="dc-title">Bidang Terbaru</span>
+            <button class="dc-link" onclick="App.navigate('data')">Lihat semua →</button>
+          </div>
+          <div id="recent-list" class="recent-list"></div>
+        </div>
+
+        <!-- Status chart -->
+        <div class="dash-card">
+          <div class="dc-head"><span class="dc-title">Status Pendataan</span></div>
+          <div id="status-chart" class="status-chart"></div>
+        </div>
+
+        <!-- Kelas dist -->
+        <div class="dash-card">
+          <div class="dc-head"><span class="dc-title">Kelas Objek Pajak</span></div>
+          <div id="kelas-dist" class="kelas-dist"></div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="dash-actions">
+        <div class="da-title">Tindakan Cepat</div>
+        <div class="da-row">
+          <button class="da-btn" onclick="App.navigate('peta'); setTimeout(()=>Map.setTool('draw'),200)">
+            <span class="da-ico blue"><svg viewBox="0 0 20 20" fill="none"><path d="M3 17L6 6L11 12.5L14 9.5L17 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="da-text"><b>Gambar Bidang Baru</b><span>Digitasi di atas peta satelit</span></span>
+          </button>
+          <button class="da-btn" onclick="IO.exportJSON()">
+            <span class="da-ico green"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3v11M5 10l5 5 5-5M3 17h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="da-text"><b>Export GeoJSON</b><span>Untuk QGIS / ArcGIS</span></span>
+          </button>
+          <button class="da-btn" onclick="IO.exportCSV()">
+            <span class="da-ico amber"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3v11M5 10l5 5 5-5M3 17h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="da-text"><b>Export CSV</b><span>Untuk Excel / Spreadsheet</span></span>
+          </button>
+          <button class="da-btn" onclick="document.getElementById('fi').click()">
+            <span class="da-ico ink"><svg viewBox="0 0 20 20" fill="none"><path d="M10 17V6M5 10l5-5 5 5M3 3h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="da-text"><b>Import GeoJSON</b><span>Muat data sebelumnya</span></span>
+          </button>
+          <input type="file" id="fi" accept=".json,.geojson" style="display:none" onchange="IO.importJSON(event)">
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: PETA ═══════ -->
+    <div class="page" id="page-peta">
+      <div id="map-shell">
+
+        <!-- MAP TOPBAR -->
+        <div id="map-topbar">
+          <div class="mtb-left">
+            <!-- Toolbox -->
+            <div class="toolbox">
+              <button class="tool active" id="tool-nav" onclick="Map.setTool('nav')" title="Navigasi (N)">
+                <svg viewBox="0 0 18 18" fill="none"><path d="M9 1.5L12 14L9 11.5L6 14Z" fill="currentColor"/></svg>
+                <span>Navigasi</span>
+              </button>
+              <button class="tool" id="tool-draw" onclick="Map.setTool('draw')" title="Gambar Bidang (D)">
+                <svg viewBox="0 0 18 18" fill="none"><path d="M2.5 15.5L5 5.5L9.5 11L12.5 8L16 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="16" cy="12.5" r="1.5" fill="currentColor"/></svg>
+                <span>Gambar</span>
+              </button>
+              <button class="tool" id="tool-edit" onclick="Map.setTool('edit')" title="Edit Titik (E)">
+                <svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="9" r="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="13.5" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="13.5" cy="13.5" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.8 8.3l4.7-2.8M6.8 9.7l4.7 2.8" stroke="currentColor" stroke-width="1.1" opacity=".6"/></svg>
+                <span>Edit</span>
+              </button>
+            </div>
+
+            <div class="mtb-sep"></div>
+
+            <!-- Draw controls (shown only in draw mode) -->
+            <div id="draw-controls" class="draw-controls hidden">
+              <button class="dc-btn" id="btn-undo" onclick="Map.undoPoint()" title="Hapus titik terakhir (Z)">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8a5 5 0 1 0 1.5-3.5L2 2.5V7h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Undo
+              </button>
+              <button class="dc-btn danger" onclick="Map.cancelDraw()" title="Batal (Esc)">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                Batal
+              </button>
+              <div class="pts-count"><span id="pts-count">0</span> titik</div>
+            </div>
+          </div>
+
+          <div class="mtb-center">
+            <!-- Area HUD — always visible while drawing -->
+            <div id="area-hud" class="area-hud hidden">
+              <span class="ah-area" id="hud-area">—</span>
+              <span class="ah-sep">·</span>
+              <span class="ah-perim" id="hud-perim">—</span>
+            </div>
+            <div id="map-hint" class="map-hint">Klik pada peta untuk mulai menambah titik</div>
+          </div>
+
+          <div class="mtb-right">
+            <div class="zoom-badge">Z<strong id="zoom-val">19</strong></div>
+            <button class="mtb-btn" onclick="Map.zoom(1)" title="+"><svg viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            <button class="mtb-btn" onclick="Map.zoom(-1)" title="−"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            <button class="mtb-btn" onclick="Map.goHome()" title="Ke desa"><svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="6.5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 1v2M7 11v2M1 6.5h2M11 6.5h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+
+        <!-- MAP + SIDEBAR SPLIT -->
+        <div id="map-body">
+
+          <!-- MAP -->
+          <div id="map-container">
+            <div id="map"></div>
+            <div id="layer-badge">Satelit Esri</div>
+          </div>
+
+          <!-- RIGHT PANEL: list + form -->
+          <div id="map-panel">
+
+            <!-- Panel tabs -->
+            <div class="panel-tabs">
+              <button class="ptab active" id="ptab-list" onclick="Map.showPanelTab('list')">Bidang</button>
+              <button class="ptab" id="ptab-form" onclick="Map.showPanelTab('form')" id="ptab-form">Form</button>
+            </div>
+
+            <!-- LIST TAB -->
+            <div id="panel-list" class="panel-tab-content active">
+              <div class="panel-search">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 8l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="text" id="panel-search" placeholder="Cari NOP atau pemilik…" oninput="UI.filterList(this.value)">
+              </div>
+              <div id="parcel-list" class="parcel-list">
+                <div class="list-empty" id="list-empty">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 24L8 12L14 19L18 15L22 20"/><rect x="2" y="2" width="28" height="28" rx="4"/></svg>
+                  <p>Belum ada bidang</p>
+                  <span>Pilih mode <b>Gambar</b> dan klik di peta</span>
+                </div>
+              </div>
+              <div class="panel-io">
+                <button class="pio-btn" onclick="IO.exportJSON()">↓ JSON</button>
+                <button class="pio-btn" onclick="IO.exportCSV()">↓ CSV</button>
+                <button class="pio-btn" onclick="document.getElementById('fi').click()">↑ Import</button>
+              </div>
+            </div>
+
+            <!-- FORM TAB -->
+            <div id="panel-form" class="panel-tab-content">
+              <div class="form-empty" id="form-empty">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1"><circle cx="16" cy="12" r="5"/><path d="M6 28c0-5.5 4.5-10 10-10s10 4.5 10 10"/></svg>
+                <p>Belum ada bidang dipilih</p>
+                <span>Klik bidang di peta atau gambar bidang baru</span>
+              </div>
+              <div id="form-content" class="form-content hidden">
+                <div class="form-area-strip" id="form-area-strip">
+                  <div class="fas-val" id="fas-val">—</div>
+                  <div class="fas-meta">
+                    <span class="fas-label">Luas Bumi (AUTO)</span>
+                    <span class="fas-perim" id="fas-perim">—</span>
+                  </div>
+                </div>
+                <div class="form-fields">
+                  <div class="ff"><label>NOP</label><input class="fi mono" id="f-nop" placeholder="35.18.xxx.xxx-xxxx.x"></div>
+                  <div class="ff"><label>Nama Pemilik / Subjek Pajak</label><input class="fi" id="f-subj" placeholder="Nama lengkap pemegang hak"></div>
+                  <div class="ff ff2">
+                    <div class="ff"><label>Luas Bumi (m²)</label><input class="fi mono" id="f-bumi" type="number" placeholder="0"></div>
+                    <div class="ff"><label>Luas Bangunan (m²)</label><input class="fi mono" id="f-bang" type="number" placeholder="0"></div>
+                  </div>
+                  <div class="ff"><label>Dusun / RT / RW</label><input class="fi" id="f-alamat" placeholder="cth: Dsn. Sumberejo RT 01/02"></div>
+                  <div class="ff"><label>NIK Pemilik</label><input class="fi mono" id="f-nik" placeholder="16 digit NIK (opsional)"></div>
+                  <div class="ff"><label>Kelas Objek Pajak</label>
+                    <select class="fi" id="f-kelas">
+                      <option value="">— Pilih Kelas —</option>
+                      <option>A - Sawah</option><option>B - Tegalan / Kebun</option>
+                      <option>C - Pekarangan / Permukiman</option><option>D - Tambak / Kolam</option>
+                      <option>E - Hutan / Semak</option><option>F - Tanah Fasilitas Umum</option>
+                    </select>
+                  </div>
+                  <div class="ff"><label>Status Pendataan</label>
+                    <div class="status-radios">
+                      <label class="sr"><input type="radio" name="f-status" value="Terdaftar" checked><span class="sr-lbl green">Terdaftar</span></label>
+                      <label class="sr"><input type="radio" name="f-status" value="Belum Terdaftar"><span class="sr-lbl amber">Belum Terdaftar</span></label>
+                      <label class="sr"><input type="radio" name="f-status" value="Sengketa"><span class="sr-lbl red">Sengketa</span></label>
+                    </div>
+                  </div>
+                  <div class="ff"><label>Catatan</label><textarea class="fi" id="f-catatan" rows="2" placeholder="Opsional…"></textarea></div>
+                </div>
+                <div class="form-actions">
+                  <button class="form-del hidden" id="form-del" onclick="Parcels.deleteCurrent()">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 3h8M4.5 3V2h3v1M5 5v4M7 5v4M2.5 3l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    Hapus
+                  </button>
+                  <div style="display:flex;gap:6px;margin-left:auto">
+                    <button class="form-cancel" onclick="UI.closeForm()">Batal</button>
+                    <button class="form-save" onclick="Parcels.save()">
+                      <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 5.5l3 3 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Simpan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Stats bottom bar -->
+        <div id="map-stats">
+          <div class="ms-item"><span class="ms-v" id="ms-total">0</span><span class="ms-l">Bidang</span></div>
+          <div class="ms-sep"></div>
+          <div class="ms-item"><span class="ms-v" id="ms-bumi">0</span><span class="ms-l">m² Bumi</span></div>
+          <div class="ms-sep"></div>
+          <div class="ms-item"><span class="ms-v" id="ms-bang">0</span><span class="ms-l">m² Bangunan</span></div>
+          <div class="ms-sep"></div>
+          <div class="ms-item"><span class="ms-v" id="ms-reg">0</span><span class="ms-l">Terdaftar</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: DATA ═══════ -->
+    <div class="page" id="page-data">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">MANAJEMEN DATA</div>
+          <h1 class="page-title">Data Objek Pajak</h1>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" onclick="IO.exportCSV()">↓ CSV</button>
+          <button class="btn-primary" onclick="IO.exportJSON()">↓ GeoJSON</button>
+        </div>
+      </div>
+      <div class="data-toolbar">
+        <div class="dt-search">
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 8l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input type="text" id="dt-search" placeholder="Cari NOP, nama pemilik, atau lokasi…" oninput="UI.filterData(this.value)">
+        </div>
+        <div class="dt-count" id="dt-count">0 record</div>
+      </div>
+      <div class="table-wrap">
+        <table class="dt"><thead><tr>
+          <th>NOP</th><th>Nama Pemilik</th><th>Kelas</th>
+          <th class="tr">Luas Bumi (m²)</th><th class="tr">Luas Bgn (m²)</th>
+          <th>Lokasi</th><th>Status</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="dt-body"></tbody></table>
+        <div class="dt-empty hidden" id="dt-empty">
+          <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="36" height="36" rx="5" stroke="currentColor" stroke-width="1.3"/><path d="M14 18h20M14 25h14M14 32h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <p>Belum ada data</p><span>Tambah bidang melalui Peta Bidang</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: REKAP ═══════ -->
+    <div class="page" id="page-rekap">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">STATISTIK</div>
+          <h1 class="page-title">Rekapitulasi Pertanahan</h1>
+          <p class="page-sub" id="rekap-loc">Desa Lestari, Kecamatan Patianrowo, Kabupaten Nganjuk</p>
+        </div>
+        <button class="btn-secondary" onclick="window.print()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3 4.5V2h7v2.5M3 9.5H1.5V4.5h10v5H10M3 7.5h7v4H3v-4z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Cetak
+        </button>
+      </div>
+
+      <div class="rekap-kpi">
+        <div class="rkpi blue"><div class="rkpi-n" id="rk-total">0</div><div class="rkpi-l">Total Bidang</div></div>
+        <div class="rkpi green"><div class="rkpi-n" id="rk-reg">0</div><div class="rkpi-l">Terdaftar</div></div>
+        <div class="rkpi amber"><div class="rkpi-n" id="rk-unreg">0</div><div class="rkpi-l">Belum Terdaftar</div></div>
+        <div class="rkpi red"><div class="rkpi-n" id="rk-sengketa">0</div><div class="rkpi-l">Sengketa</div></div>
+      </div>
+
+      <div class="rekap-grid">
+        <div class="rcard"><div class="rc-l">Total Luas Bumi</div><div class="rc-v" id="rk-bumi">0 m²</div><div class="rc-s" id="rk-bumi-ha">≈ 0 ha</div></div>
+        <div class="rcard"><div class="rc-l">Total Luas Bangunan</div><div class="rc-v" id="rk-bang">0 m²</div><div class="rc-s" id="rk-bang-ha">≈ 0 ha</div></div>
+        <div class="rcard"><div class="rc-l">Rata-rata Luas Bidang</div><div class="rc-v" id="rk-avg">0 m²</div><div class="rc-s">per bidang tanah</div></div>
+        <div class="rcard"><div class="rc-l">Coverage Bangunan</div><div class="rc-v" id="rk-cov">0%</div><div class="rc-s">dari total luas bumi</div></div>
+      </div>
+
+      <div class="rekap-sections">
+        <div class="rs-card">
+          <div class="rs-title">Distribusi Kelas Objek</div>
+          <div id="rkelas-chart"></div>
+        </div>
+        <div class="rs-card">
+          <div class="rs-title">Ringkasan per Status</div>
+          <table class="dt rekap-tbl"><thead><tr><th>Status</th><th class="tr">Jumlah</th><th class="tr">Luas Bumi</th><th class="tr">Luas Bangunan</th></tr></thead>
+          <tbody id="rekap-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal-overlay hidden" onclick="if(event.target===this)App.closeSettings()">
+  <div class="modal">
+    <div class="modal-head"><h3>Pengaturan Lokasi Desa</h3><button class="modal-x" onclick="App.closeSettings()">×</button></div>
+    <div class="modal-body">
+      <div class="ff"><label class="fl">Nama Desa</label><input class="fi" id="set-desa" placeholder="Lestari"></div>
+      <div class="ff"><label class="fl">Kecamatan</label><input class="fi" id="set-kec" placeholder="Patianrowo"></div>
+      <div class="ff"><label class="fl">Kabupaten / Kota</label><input class="fi" id="set-kab" placeholder="Nganjuk"></div>
+      <div class="ff ff2">
+        <div class="ff"><label class="fl">Latitude</label><input class="fi mono" id="set-lat" type="number" step="any" placeholder="-7.5796515"></div>
+        <div class="ff"><label class="fl">Longitude</label><input class="fi mono" id="set-lng" type="number" step="any" placeholder="112.108598"></div>
+      </div>
+      <div class="ff"><label class="fl">Zoom Awal</label><input class="fi mono" id="set-zoom" type="number" min="14" max="21" placeholder="19"></div>
+      <p class="set-hint">Tip: Buka <a href="https://maps.google.com" target="_blank">Google Maps</a>, klik kanan lokasi desa → salin koordinat.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="form-cancel" onclick="App.closeSettings()">Batal</button>
+      <button class="form-save" onclick="App.saveSettings()">Simpan & Terapkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.js"></script>
+<script src="js/config.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/parcels.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/io.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
